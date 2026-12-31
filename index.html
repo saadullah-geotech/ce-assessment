@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<!-- SETTING: paste your Google web app URL (ends in /exec) between the quotes, then save. -->
+<!-- SETTING: your Google web app URL (ends in /exec). -->
 <script>window.API_URL = "https://script.google.com/macros/s/AKfycbz3DbIL3FsNP9LW7hykneI0KSnIF5gGETxUZjfkmMV76JwprLrn0bdryoOsknX0NgDxrA/exec";</script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Graduate Assessment Form</title>
@@ -31,7 +31,7 @@ p{margin:0 0 12px;max-width:68ch}
 label.f,fieldset.f{display:block;border:0;margin:0;padding:0;min-width:0}
 .f>span,.f>legend{display:block;font-weight:600;padding:0;margin-bottom:5px}
 .f small{display:block;color:var(--soft);font-size:15px;margin-top:4px}
-input[type=text],input[type=email],input[type=date],input[type=number],textarea{font:inherit;color:inherit;width:100%;min-height:46px;padding:9px 12px;background:#fff;border:1px solid #7f929a;border-radius:4px}
+input[type=text],input[type=email],input[type=date],input[type=number],textarea,select{font:inherit;color:inherit;width:100%;min-height:46px;padding:9px 12px;background:#fff;border:1px solid #7f929a;border-radius:4px}
 textarea{min-height:140px;resize:vertical}
 input[type=radio],input[type=checkbox]{width:19px;height:19px;margin:0;accent-color:var(--act);flex:none}
 .opts{display:flex;flex-wrap:wrap;gap:6px 26px;min-height:46px;align-items:center}
@@ -70,9 +70,21 @@ input[type=radio],input[type=checkbox]{width:19px;height:19px;margin:0;accent-co
 .bar .btn{margin-left:auto;background:#fff;color:var(--ink);border-color:#fff}
 .msg{background:#fff;border-left:5px solid var(--below);padding:12px 16px;margin:24px 0 0}
 .msg.info{border-color:var(--act)}
-.mem{display:grid;grid-template-columns:minmax(0,1fr) 130px 130px 90px 46px;gap:10px;align-items:center;margin-bottom:10px}
-.mem.h{font-weight:600;font-size:15px;line-height:1.25;align-items:end;margin-bottom:6px}
-.mem output{font-size:19px;font-variant-numeric:tabular-nums}
+/* people: a drop-down of faculty, with typed name and email for anyone else */
+.pick .other{display:grid;gap:8px;margin-top:8px}
+.pick.two .other{grid-template-columns:1fr 1fr}
+.people{list-style:none;margin:0 0 14px;padding:0;display:grid;gap:12px}
+.people li{display:grid;grid-template-columns:minmax(0,1fr) 46px;gap:8px;align-items:start}
+.sent{list-style:none;margin:0 0 18px;padding:0;background:#fff;border:1px solid var(--line)}
+.sent li{padding:12px 16px;border-top:1px solid var(--faint)}
+.sent li:first-child{border-top:0}
+.sent .failed{color:var(--below);font-weight:600}
+.sent small{display:block;color:var(--soft);font-size:15px}
+.sent div{display:flex;gap:10px;align-items:center;margin-top:8px}
+.sent input{font-size:15px;min-height:38px;padding:5px 10px}
+.sent .btn{min-height:38px;padding:5px 14px;white-space:nowrap}
+.btns{display:flex;flex-wrap:wrap;gap:10px;max-width:none}
+.given{background:#fff;border:1px solid var(--line);padding:16px;margin:0}
 .x{font-size:22px;line-height:1;min-height:46px;background:none;border:0;color:var(--soft);cursor:pointer}
 .gap,label.f.gap{margin-top:24px}
 .pad{padding-bottom:64px}
@@ -99,7 +111,7 @@ input[type=radio],input[type=checkbox]{width:19px;height:19px;margin:0;accent-co
   .sum>.b{display:flex!important;grid-column:1/-1;justify-content:space-between;padding:3px 16px;border:0;font-size:16px}
   .sum>.b::before{content:attr(data-name);font-weight:400}
   .colhead>:nth-child(n+3){display:none}
-  .mem{grid-template-columns:1fr 1fr 60px 40px}.mem>:first-child{grid-column:1/-1}.mem.h{display:none}
+  .pick.two .other{grid-template-columns:1fr}
   .bar>div{padding:10px 16px;gap:4px 12px}.bar .btn{padding:9px 14px}.bar .n{display:none}.bar #tCount{font-size:15px}
 }
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
@@ -112,9 +124,9 @@ input[type=radio],input[type=checkbox]{width:19px;height:19px;margin:0;accent-co
     <h1>Graduate Assessment Form</h1></div>
   </div>
   <nav aria-label="Sections">
+    <button type="button" data-view="request">Request an evaluation</button>
     <button type="button" data-view="evaluation">Faculty evaluation</button>
     <button type="button" data-view="cover">Cover sheet</button>
-    <button type="button" data-view="request">Request an evaluation</button>
   </nav>
 </div></header>
 
@@ -123,8 +135,15 @@ input[type=radio],input[type=checkbox]{width:19px;height:19px;margin:0;accent-co
 </main>
 
 <form id="evaluation" novalidate hidden>
-  <main>
+  <main class="pad" id="noInvite">
+    <h2>Faculty evaluation</h2>
+    <p>Open the evaluation from the link in your invitation email. The student’s details are then already filled in and match those of the other committee members.</p>
+    <p>If you are the committee chair, start with <b>Request an evaluation</b>. It emails a link to each member and one to you.</p>
+    <p class="gap"><button class="btn alt" type="button" id="byHand">No invitation? Enter the details by hand</button></p>
+  </main>
+  <main id="evalBody" hidden>
     <h2>Student and evaluator</h2>
+    <dl class="res given" id="given" hidden></dl>
     <div class="fields" data-details="evaluation"></div>
     <h2>Measurement of objectives</h2>
     <p class="hint">Enter a score for each item. Decimals are fine.</p>
@@ -142,14 +161,14 @@ input[type=radio],input[type=checkbox]{width:19px;height:19px;margin:0;accent-co
     </dl>
     <section id="chairPart" hidden>
       <h2>Committee chair report on all reports</h2>
-      <p>Add the Excel files the other committee members emailed you. Your evaluation, the cover sheet and their assessments are then emailed together to the address above, with a copy to you. Without files, only your evaluation is sent.</p>
+      <p>Add the Excel files you received from the other committee members. Your evaluation, the cover sheet and their assessments are then emailed together to the address above, with a copy to you. Without files, only your evaluation is sent.</p>
       <div data-upload="evaluation"></div>
       <p class="summary" id="chairSummary" aria-live="polite"></p>
       <label class="f gap"><span>Recommended actions on student work and/or graduate program improvements</span><textarea name="actions" maxlength="5000"></textarea></label>
     </section>
     <p class="msg" role="alert" hidden></p>
   </main>
-  <div class="bar"><div>
+  <div class="bar" id="evalBar" hidden><div>
     <span><span class="big" id="tTotal">0</span> of 100</span>
     <span class="n" id="tReport"></span><span class="n" id="tPres"></span>
     <span id="tCount"></span>
@@ -165,9 +184,8 @@ input[type=radio],input[type=checkbox]{width:19px;height:19px;margin:0;accent-co
     <p class="summary" id="coverSummary" aria-live="polite"></p>
     <h2>Committee chair report</h2>
     <div class="fields">
-      <label class="f"><span>Committee chair</span><input type="text" name="chair" maxlength="120" autocomplete="off"></label>
-      <label class="f"><span>Your email</span><input type="email" name="personEmail" maxlength="200" autocomplete="off"><small class="h-personEmail"></small></label>
-      <label class="f"><span>Email cover sheet to</span><input type="email" name="to" maxlength="200" autocomplete="off"><small class="h-to"></small></label>
+      <div data-pick="Committee chair" data-name="chair" data-mail="personEmail"></div>
+      <div data-pick="Email cover sheet to" data-mail="to"></div>
     </div>
     <label class="f gap"><span>Recommended actions on student work and/or graduate program improvements</span><textarea name="actions" maxlength="5000"></textarea></label>
     <p class="msg" role="alert" hidden></p>
@@ -182,26 +200,48 @@ input[type=radio],input[type=checkbox]{width:19px;height:19px;margin:0;accent-co
 <form id="request" novalidate hidden>
   <main class="pad">
     <h2>Request an evaluation</h2>
-    <p>Fill in what you know, then send the link to each committee member. The form opens with these details filled in, and each evaluation is emailed to you as an Excel file. As committee chair, add those files when you fill in your own evaluation to send the cover sheet.</p>
+    <p>For the major advisor or committee chair. Enter the student’s details once and choose the committee members. Each member is emailed a link to the evaluation form with these details filled in, so all the evaluations match.</p>
     <div class="fields" data-details="request"></div>
+    <h2>Committee members</h2>
+    <p class="hint">Do not add yourself. You are emailed your own link, which also makes the cover sheet.</p>
+    <ul class="people" id="members"></ul>
+    <p><button class="btn alt" type="button" id="addMember">Add another member</button></p>
     <p class="msg" role="alert" hidden></p>
-    <p class="gap"><button class="btn" type="submit">Create link</button></p>
-    <div id="linkBox" hidden>
-      <label class="f"><span>Link for evaluators</span><input type="text" id="link" readonly></label>
-      <p class="gap"><button class="btn alt" type="button" data-copy="link">Copy link</button> <span role="status"></span></p>
-    </div>
+    <p class="gap"><button class="btn" type="submit">Send invitations</button></p>
   </main>
 </form>
+
+<section id="invited" hidden><main class="pad">
+  <h2 id="invitedTitle" tabindex="-1"></h2>
+  <p id="invitedText"></p>
+  <ul class="sent" id="invitedList"></ul>
+  <p class="gap btns"><button class="btn alt" type="button" id="moreMembers">Invite another member for this student</button>
+  <button class="btn alt" type="button" id="newRequest">Start a request for another student</button></p>
+</main></section>
 
 <section id="done" hidden><main class="pad">
   <h2 id="doneTitle" tabindex="-1"></h2>
   <p id="doneText"></p>
-  <p class="gap"><a class="btn" id="download" style="text-decoration:none;display:inline-block"></a>
+  <p class="gap btns"><a class="btn" id="download" style="text-decoration:none;display:inline-block"></a>
   <button class="btn alt" type="button" id="same">Enter another evaluation for this student</button>
   <button class="btn alt" type="button" id="again"></button></p>
 </main></section>
 
 <script>
+// People in the drop-down menus, sorted by last name. To change the list, add, edit or delete a line.
+const FACULTY = [
+  ['Rohan Benjankar', 'rbenjan@siue.edu'],
+  ['Alaaeldin (Alaa) Elsisi', 'aelsisi@siue.edu'],
+  ['Ryan Fries', 'rfries@siue.edu'],
+  ['Jianwei Huang', 'jiahuan@siue.edu'],
+  ['Susan Morgan', 'smorgan@siue.edu'],
+  ['Abdolreza Osouli', 'aosouli@siue.edu'],
+  ['Nader Panahshahi', 'npanahs@siue.edu'],
+  ['Yan Qi', 'yqi@siue.edu'],
+  ['Saad Ullah', 'saullah@siue.edu'],
+  ['Jianpeng (Jim) Zhou', 'jzhou@siue.edu']
+];
+
 // Scoring rubric, copied from the Civil Engineering Final Project Assessment form.
 // hi: a score above this "Exceeded"; lo: a score from lo to hi "Met"; below lo "Didn't meet".
 const RUBRIC = [
@@ -258,27 +298,58 @@ function call(name, data) {
 const el = (tag, props, ...kids) => { const n = Object.assign(document.createElement(tag), props || {}); n.append(...kids); return n; };
 const fmt = n => String(round2(n));
 
+// ---------- Choosing a person: faculty drop-down, or a typed name and email ----------
+const key = s => s.toLowerCase().replace(/\s+/g, ' ').trim();
+let pickCount = 0;
+// label: what the choice is for. nameField and mailField: input names (nameField null when only an address is needed).
+function picker(label, nameField, mailField, hintClass) {
+  const id = 'pick' + (++pickCount), withName = nameField !== null;
+  const select = el('select', { id }, el('option', { value: '', textContent: 'Choose a person' }),
+    ...FACULTY.map((f, i) => el('option', { value: String(i), textContent: f[0] + ' (' + f[1] + ')' })),
+    el('option', { value: 'other', textContent: 'Someone else (type ' + (withName ? 'name and email' : 'the email') + ')' }));
+  const mk = (type, name, text, max) => { const i = el('input', { type, name: name || '', placeholder: text, autocomplete: 'off', maxLength: max }); i.setAttribute('aria-label', label + ': ' + text.toLowerCase()); return i; };
+  const mail = mk('email', mailField, 'Email address', 200), name = withName ? mk('text', nameField, 'Full name', 120) : null;
+  const other = el('div', { className: 'other', hidden: true }, ...(withName ? [name, mail] : [mail]));
+  const box = el('div', { className: 'f pick' + (withName ? ' two' : '') }, el('label', { htmlFor: id }, el('b', { textContent: label })), select, other);
+  if (hintClass) box.append(el('small', { className: hintClass }));
+  const api = { box, select, name, mail, other, touched: false };
+  api.set = (n, m) => {
+    n = n || ''; m = m || '';
+    const i = FACULTY.findIndex(f => key(f[1]) === key(m) && (!withName || key(f[0]) === key(n)));
+    mail.value = m; if (name) name.value = n;
+    select.value = i >= 0 ? String(i) : n || m ? 'other' : '';
+    other.hidden = select.value !== 'other';
+  };
+  api.clear = () => { api.set('', ''); api.touched = false; };
+  select.addEventListener('input', () => {
+    api.touched = true;
+    const f = FACULTY[select.value === '' ? -1 : +select.value] || ['', ''];
+    if (name) name.value = f[0];
+    mail.value = f[1];
+    other.hidden = select.value !== 'other';
+    if (!other.hidden) (name || mail).focus();
+  });
+  [name, mail].forEach(i => { if (i) { i.pick = api; i.addEventListener('input', () => { api.touched = true; }); } });
+  return api;
+}
+$$('[data-pick]').forEach(b => b.replaceWith(picker(b.dataset.pick, b.dataset.name || null, b.dataset.mail, 'h-' + b.dataset.mail).box));
+const clearPicks = f => ['person', 'chair', 'to'].forEach(k => { const i = f.elements[k]; if (i && i.pick) i.pick.clear(); });
+
 // ---------- Shared detail fields ----------
 $$('[data-details]').forEach(box => {
   const kind = box.dataset.details;
-  const field = (label, name, type, hint, wide) => {
-    const i = el('input', { type: type || 'text', name, autocomplete: 'off', maxLength: name === 'title' ? 400 : 200 });
-    const l = el('label', { className: 'f' + (wide ? ' wide' : '') }, el('span', { textContent: label }), i);
-    if (hint !== undefined) l.append(el('small', { textContent: hint, className: 'h-' + name }));
-    box.append(l);
-  };
+  const field = (label, name, type, wide) => box.append(el('label', { className: 'f det' + (wide ? ' wide' : '') }, el('span', { textContent: label }), el('input', { type: type || 'text', name, autocomplete: 'off', maxLength: name === 'title' ? 400 : 120 })));
   field('Student', 'student');
   field('Date', 'date', 'date');
-  field('Title', 'title', 'text', undefined, true);
+  field('Title', 'title', 'text', true);
   const opts = el('div', { className: 'opts' }, ...['Thesis', 'Research paper'].map(v => el('label', {}, el('input', { type: 'radio', name: 'type', value: v }), v)));
-  box.append(el('fieldset', { className: 'f' }, el('legend', { textContent: 'Type of work' }), opts));
+  box.append(el('fieldset', { className: 'f det' }, el('legend', { textContent: 'Type of work' }), opts));
   if (kind === 'evaluation') {
-    box.append(el('span'));
-    field('Faculty evaluator', 'person');
-    field('Your email', 'personEmail', 'email', '');
-    box.append(el('label', { className: 'check wide' }, el('input', { type: 'checkbox', name: 'isChair' }), 'I am the Major Advisor/Committee Chair'));
-  }
-  field(kind === 'request' ? 'Your email' : 'Email results to', 'to', 'email', '');
+    box.append(el('span', { className: 'det' }));
+    box.append(picker('Faculty evaluator (you)', 'person', 'personEmail', 'h-personEmail').box);
+    const to = picker('Email results to', null, 'to', 'h-to').box; to.id = 'toBox'; box.append(to);
+    box.append(el('label', { className: 'check wide', id: 'chairTick' }, el('input', { type: 'checkbox', name: 'isChair' }), 'I am the Major Advisor/Committee Chair'));
+  } else box.append(picker('Major Advisor/Committee Chair (you)', 'person', 'personEmail', 'h-chair').box);
 });
 
 // ---------- Rubric ----------
@@ -380,7 +451,6 @@ async function readEvaluation(file) {
   for (const r of RUBRIC) { const v = h[r.id]; if (v === '' || v == null || !inRange(v, r.max)) throw new Error('the score for item ' + r.id + ' is missing or out of range.'); s[r.id] = round2(+v); }
   return { file: file.name, student: str(h.Student), title: str(h.Title), date: isoOf(h.Date), type: str(h.Type), person: str(h.Evaluator), personEmail: str(h['Evaluator email']), isChair: str(h['Major Advisor/Chair']) === 'Yes', scores: s, reportResult: str(h['Final report']) };
 }
-const key = s => s.toLowerCase().replace(/\s+/g, ' ').trim();
 function clash(evs) {
   const students = [], seen = {};
   evs.forEach(c => { if (c.student && !students.some(s => key(s) === key(c.student))) students.push(c.student); });
@@ -434,14 +504,14 @@ function refreshCover() {
   $('#cCount').textContent = items.length ? items.length + (items.length === 1 ? ' report' : ' reports') : '';
   $('#coverSummary').textContent = items.length ? summary(items) : '';
   // Suggest the chair's name and email from the chair's own file, until the person types their own.
-  const chair = items.find(x => x.isChair) || {};
-  [['chair', chair.person], ['personEmail', chair.personEmail]].forEach(([k, v]) => { const i = e[k]; if (!i.value || i.value === i.dataset.auto) { i.value = v || ''; i.dataset.auto = i.value; } });
+  const chair = items.find(x => x.isChair) || {}, pick = e.chair.pick;
+  if (!pick.touched) pick.set(chair.person, chair.personEmail);
 }
 
 // ---------- Views, checking, sending ----------
 function show(id) {
-  ['evaluation', 'cover', 'request', 'done'].forEach(v => $('#' + v).hidden = v !== id);
-  $$('nav button').forEach(b => b.dataset.view === id ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current'));
+  ['evaluation', 'cover', 'request', 'done', 'invited'].forEach(v => $('#' + v).hidden = v !== id);
+  $$('nav button').forEach(b => b.dataset.view === (id === 'invited' ? 'request' : id) ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current'));
   scrollTo(0, 0);
 }
 $$('nav button').forEach(b => b.onclick = () => show(b.dataset.view));
@@ -449,13 +519,15 @@ const okEmail = v => /^[^\s@,;]+@[^\s@,;]+\.[^\s@,;]+$/.test(v);
 const okDomain = v => !config.domains.length || config.domains.some(d => ('.' + v.split('@')[1]).toLowerCase().endsWith('.' + d.toLowerCase()));
 function problem(f, text, node) {
   const m = $('.msg[role=alert]', f); m.hidden = !text; m.textContent = text || '';
+  if (node && node.pick && node.pick.other.hidden) node = node.pick.select;
   if (node) { node.classList.add('bad'); node.scrollIntoView({ block: 'center' }); node.focus({ preventScroll: true }); }
   return false;
 }
 function checkAddresses(f) {
   const e = f.elements;
-  if (e.personEmail && !okEmail(e.personEmail.value.trim())) return problem(f, 'Enter your email address, for example name@siue.edu.', e.personEmail);
-  if (!okEmail(e.to.value.trim())) return problem(f, 'Enter the email address that should receive the results.', e.to);
+  if (!okEmail(e.personEmail.value.trim())) return problem(f, 'Enter your email address, for example name@siue.edu.', e.personEmail);
+  if (f.id === 'request') return okDomain(e.personEmail.value.trim()) || problem(f, 'The evaluations are emailed to you, and they can only go to these domains: ' + config.domains.join(', ') + '.', e.personEmail);
+  if (!okEmail(e.to.value.trim())) return problem(f, 'Choose who should receive the results, or type an email address.', e.to);
   if (!okDomain(e.to.value.trim())) return problem(f, 'Results can only be emailed to these domains: ' + config.domains.join(', ') + '.', e.to);
   return true;
 }
@@ -466,19 +538,33 @@ function check(f) {
     const items = uploads.cover.items;
     if (!items.length) return problem(f, 'Add the committee members’ Excel files.', uploads.cover.input);
     const w = clash(items); if (w) return problem(f, w, uploads.cover.input);
-    return need('chair', 'Enter the committee chair’s name.') && checkAddresses(f);
+    return need('chair', 'Choose the committee chair.') && checkAddresses(f);
   }
   if (!need('student', 'Enter the student’s name.')) return false;
-  if (f.id === 'request') return checkAddresses(f);
   if (!(need('date', 'Enter the date.') && need('title', 'Enter the title.'))) return false;
   if (!e.type.value) return problem(f, 'Choose thesis or research paper.', e.type[0]);
-  if (!need('person', 'Enter your name.') || !checkAddresses(f)) return false;
+  if (!need('person', f.id === 'request' ? 'Choose the committee chair.' : 'Choose your name, or type it.') || !checkAddresses(f)) return false;
+  if (f.id === 'request') return checkMembers(f);
   const s = scores();
   for (const r of RUBRIC) if (!(r.id in s)) return problem(f, 'Enter a score from 0 to ' + r.max + ' for item ' + r.id + '.', $('#s' + r.id));
   if (!e.reportResult.value) return problem(f, 'Choose a result for the final report.', e.reportResult[0]);
   if (e.isChair.checked && uploads.evaluation.items.length) {
     const w = clash([{ person: e.person.value.trim(), student: e.student.value.trim() }].concat(uploads.evaluation.items));
     if (w) return problem(f, w, uploads.evaluation.input);
+  }
+  return true;
+}
+// Rows left empty are ignored.
+const usedMembers = () => members.filter(m => m.select.value !== '');
+function checkMembers(f) {
+  const used = usedMembers(), seen = [f.elements.person.value, f.elements.personEmail.value].map(key);
+  if (!used.length) return problem(f, 'Choose at least one committee member.', members[0].mail);
+  for (const m of used) {
+    const n = m.name.value.trim(), a = m.mail.value.trim();
+    if (!n) return problem(f, 'Enter the committee member’s name.', m.name);
+    if (!okEmail(a)) return problem(f, 'Enter an email address for ' + n + '.', m.mail);
+    if (seen.includes(key(n)) || seen.includes(key(a))) return problem(f, n + ' is listed twice. Each person needs one invitation, and yours is sent automatically.', m.mail);
+    seen.push(key(n), key(a));
   }
   return true;
 }
@@ -500,9 +586,10 @@ async function send(f) {
     $('#doneText').textContent = (cover ? 'The cover sheet for ' + student + ', with ' + r.count + ' individual assessments attached, was emailed to ' : 'The Excel file for ' + student + ' was emailed to ') + r.to + (r.cc ? ', with a copy to ' + r.cc + '.' : '.');
     const a = $('#download'); a.href = 'data:application/vnd.openxmlformats-officedocument.spreadsheetml.sheet;base64,' + r.file; a.download = r.filename;
     a.textContent = cover ? 'Download the cover sheet' : 'Download the Excel file';
-    $('#same').hidden = f.id !== 'evaluation';
+    $('#same').hidden = f.id !== 'evaluation' || invited;
+    $('#again').hidden = f.id === 'evaluation' && invited;
     $('#again').textContent = f.id === 'evaluation' ? 'Evaluate another student' : 'Make another cover sheet';
-    $('#again').onclick = () => { f.reset(); $$('[data-auto]', f).forEach(i => i.dataset.auto = ''); uploads[f.id].clear(); refreshEvaluation(); refreshCover(); hints(); show(f.id); };
+    $('#again').onclick = () => { f.reset(); clearPicks(f); uploads[f.id].clear(); refreshEvaluation(); refreshCover(); hints(); show(f.id); };
     show('done'); $('#doneTitle').focus();
   } catch (err) {
     problem(f, err.message && !/fetch|network|JSON/i.test(err.message) ? err.message : 'Nothing was sent. Check your connection and try again; your entries are still here.');
@@ -518,38 +605,93 @@ $('#cover').addEventListener('input', refreshCover);
 document.addEventListener('wheel', () => { if (document.activeElement.type === 'number') document.activeElement.blur(); }, { passive: true }); // scrolling must not change a score
 $('#same').onclick = () => {
   const f = $('#evaluation'), e = f.elements;
-  e.person.value = ''; e.personEmail.value = ''; e.isChair.checked = false; e.actions.value = '';
+  e.person.pick.clear(); e.isChair.checked = false; e.actions.value = '';
   $$('[name=score]', f).forEach(i => i.value = ''); e.reportResult.forEach(r => r.checked = false);
   uploads.evaluation.clear(); refreshEvaluation(); show('evaluation');
 };
 
-$('#request').addEventListener('submit', ev => {
-  ev.preventDefault(); const f = ev.target; if (!check(f)) return;
-  const q = new URLSearchParams(); ['student', 'title', 'date', 'type', 'to'].forEach(k => { const v = f.elements[k].value.trim(); if (v) q.set(k, v); });
-  $('#link').value = (config.url || location.href.split(/[?#]/)[0]) + '?' + q.toString().replace(/\+/g, '%20');
-  $('#linkBox').hidden = false; $$('#linkBox [role=status]').forEach(n => n.textContent = ''); $('#link').scrollIntoView({ block: 'center' });
-});
-$('#request').addEventListener('input', ev => { if (!ev.target.readOnly) $('#linkBox').hidden = true; });
-$$('[data-copy]').forEach(b => b.onclick = async () => {
-  const i = $('#' + b.dataset.copy); i.select(); let ok = false;
+// ---------- Inviting the committee ----------
+const members = [];
+function addMember() {
+  const m = picker('Committee member', '', '', ''), x = el('button', { type: 'button', className: 'x', textContent: '×' });
+  x.setAttribute('aria-label', 'Remove this committee member');
+  const row = el('li', {}, m.box, x);
+  x.style.marginTop = '30px';
+  x.onclick = () => { if (members.length > 1) { members.splice(members.indexOf(m), 1); row.remove(); } else m.clear(); $('#addMember').hidden = false; };
+  members.push(m); $('#members').append(row);
+  $('#addMember').hidden = members.length >= 8;
+  return m;
+}
+function clearMembers() { members.length = 0; $('#members').textContent = ''; addMember(); addMember(); }
+$('#addMember').onclick = () => addMember().select.focus();
+async function copyFrom(i, status) {
+  i.select(); let ok = false;
   try { await navigator.clipboard.writeText(i.value); ok = true; } catch (e) { try { ok = document.execCommand('copy'); } catch (e2) {} }
-  b.nextElementSibling.textContent = ok ? 'Link copied' : 'Press Ctrl+C or Command+C to copy';
+  status.textContent = ok ? 'Copied' : 'Press Ctrl+C or Command+C';
+}
+$('#request').addEventListener('submit', async ev => {
+  ev.preventDefault();
+  const f = ev.target, e = f.elements, btn = $('[type=submit]', f);
+  if (!check(f)) return;
+  if (!connected) return problem(f, 'This copy is not connected to email yet, so nothing was sent.');
+  const d = { type: e.type.value, chair: { name: e.person.value.trim(), email: e.personEmail.value.trim() }, members: usedMembers().map(m => ({ name: m.name.value.trim(), email: m.mail.value.trim() })) };
+  ['student', 'title', 'date'].forEach(k => d[k] = e[k].value.trim());
+  btn.disabled = true; btn.textContent = 'Sending';
+  try {
+    const r = await call('sendInvites', d);
+    if (r && /^Unknown request/.test(r.error || '')) throw new Error('The email script is still the earlier version. Deploy the new Code.gs as a new version, then try again.');
+    if (!r || !r.ok) throw new Error((r && r.error) || '');
+    const failed = r.sent.filter(x => !x.ok);
+    $('#invitedTitle').textContent = failed.length ? 'Some invitations were not sent' : 'Invitations sent';
+    $('#invitedText').textContent = failed.length ? 'Copy the link of anyone marked “not sent” and email it to them yourself.' : 'Each person has been emailed their own link for ' + d.student + '. You can also copy a link here to send it again.';
+    $('#invitedList').replaceChildren(...r.sent.map(x => {
+      const i = el('input', { type: 'text', readOnly: true, value: x.link }), b = el('button', { type: 'button', className: 'btn alt', textContent: 'Copy link' }), st = el('small', { role: 'status' });
+      i.setAttribute('aria-label', 'Link for ' + x.name); b.onclick = () => copyFrom(i, st);
+      return el('li', {}, el('b', { textContent: x.name }), x.chair ? ' (you, for your evaluation and the cover sheet)' : '', x.ok ? '' : el('span', { className: 'failed', textContent: ' not sent' }), el('small', { textContent: x.email }), el('div', {}, i, b), st);
+    }));
+    show('invited'); $('#invitedTitle').focus();
+  } catch (err) {
+    problem(f, err.message && !/fetch|network|JSON/i.test(err.message) ? err.message : 'Nothing was confirmed as sent. Check your connection and try again; your entries are still here.');
+    $('.msg[role=alert]', f).scrollIntoView({ block: 'center' });
+  }
+  btn.disabled = false; btn.textContent = 'Send invitations';
 });
+$('#moreMembers').onclick = () => { clearMembers(); show('request'); $('#members').scrollIntoView({ block: 'center' }); };
+$('#newRequest').onclick = () => { const f = $('#request'); f.reset(); clearPicks(f); clearMembers(); show('request'); };
 function hints() {
-  const dom = config.domains.join(' or ');
-  $$('.h-personEmail').forEach(n => n.textContent = config.domains.length ? 'You get a copy if this is a ' + dom + ' address.' : 'You get a copy of what is sent.');
-  $$('.h-to').forEach(n => n.textContent = config.domains.length ? 'Must be a ' + dom + ' address.' : '');
+  const dom = config.domains.join(' or '), set = (c, t) => $$(c).forEach(n => n.textContent = t);
+  set('.h-personEmail', dom ? 'You get a copy if this is a ' + dom + ' address.' : 'You get a copy of what is sent.');
+  set('.h-to', (dom ? 'Must be a ' + dom + ' address. ' : '') + 'Cover sheets go to the CE graduate program director.');
+  set('.h-chair', 'The evaluations are emailed to you' + (dom ? ', so this must be a ' + dom + ' address.' : '.'));
 }
+// Opened from an invitation: the student's details are shown but cannot be changed, so every evaluation matches.
+let invited = false;
+function openForm() { $('#noInvite').hidden = true; $('#evalBody').hidden = $('#evalBar').hidden = false; }
+$('#byHand').onclick = () => { openForm(); $('#evaluation').elements.student.focus(); };
 function prefill(p) {
-  const e = $('#evaluation').elements;
-  ['student', 'title', 'date', 'to'].forEach(k => { if (p[k]) e[k].value = p[k]; });
-  if (p.type) [...e.type].forEach(r => r.checked = r.value === p.type);
+  if (!p || !p.student) return;
+  const f = $('#evaluation'), e = f.elements, chair = p.chair === '1';
+  ['student', 'title', 'date'].forEach(k => { if (p[k]) e[k].value = p[k]; });
+  [...e.type].forEach(r => r.checked = r.value === p.type);
+  e.person.pick.set(p.person, p.email); e.to.pick.set('', p.to);
+  openForm(); show('evaluation');
+  if (!(e.title.value && e.date.value && e.type.value && (chair || okEmail(p.to || '')))) return; // an older link with some details missing: leave the fields open
+  invited = true;
+  e.isChair.checked = chair;
+  $$('.det', f).forEach(n => n.hidden = true);
+  $('#chairTick').hidden = true; $('#toBox').hidden = !chair;
+  const known = FACULTY.find(x => key(x[1]) === key(p.to || ''));
+  const [y, m, d] = e.date.value.split('-');
+  const rows = [['Student', e.student.value], ['Title', e.title.value], ['Type of work', e.type.value], ['Date', +m + '/' + +d + '/' + y],
+    chair ? ['Your role', 'Major Advisor/Committee Chair'] : ['Results go to', known ? known[0] + ' (' + known[1] + ')' : p.to]];
+  $('#given').replaceChildren(...rows.flatMap(([a, b]) => [el('dt', { textContent: a }), el('dd', { textContent: b })]));
+  $('#given').hidden = false; $('#given').style.marginBottom = '18px';
+  refreshEvaluation();
 }
-refreshEvaluation(); refreshCover(); hints(); show('evaluation');
+clearMembers(); refreshEvaluation(); refreshCover(); hints(); show('request');
 if (onGoogle) google.script.url.getLocation(l => prefill(l.parameter)); else prefill(Object.fromEntries(new URLSearchParams(location.search)));
 call('getConfig').then(c => {
   if (!c || !c.domains) throw new Error('no config');
-  if (API_URL) delete c.url; // links should point to this page, not to the Google script
   config = Object.assign(config, c); connected = true; hints();
 }).catch(() => { $('#preview').hidden = false; });
 </script>
